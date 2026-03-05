@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Drive - Shared Document</title>
+    <style>
+        /* --- THE BAIT: Clean, convincing Google Drive clone --- */
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #202124;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        #bait-ui {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10000;
+            background: #fff;
+        }
+
+        .header {
+            width: 100%;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #dadce0;
+            box-sizing: border-box;
+        }
+
+        .header-logo {
+            font-size: 22px;
+            font-weight: 500;
+            color: #5f6368;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .drive-icon {
+            width: 40px;
+            height: 40px;
+            background: conic-gradient(from 120deg at 50% 50%, #ea4335 0deg 120deg, #4285f4 120deg 240deg, #34a853 240deg 360deg);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            border-radius: 4px;
+        }
+
+        .download-card {
+            margin-top: 15vh;
+            background: white;
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            padding: 40px;
+            width: 450px;
+            text-align: center;
+            box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+        }
+
+        .file-icon {
+            font-size: 60px;
+            color: #ea4335;
+            margin-bottom: 20px;
+        }
+
+        .file-name {
+            font-size: 22px;
+            font-weight: 400;
+            margin-bottom: 8px;
+        }
+
+        .file-size {
+            font-size: 14px;
+            color: #5f6368;
+            margin-bottom: 30px;
+        }
+
+        .btn-download {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s, box-shadow 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            width: 80%;
+            justify-content: center;
+        }
+
+        .btn-download:hover {
+            background: #1765cc;
+            box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+        }
+
+        /* --- THE TRAP: Pure Chaos & Destruction --- */
+        #trap-ui {
+            display: none;
+            background: #000;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 50;
+            color: #0f0;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            cursor: none;
+            /* Hide real cursor */
+        }
+
+        .bios-screen {
+            padding: 20px;
+            font-size: 14px;
+            white-space: pre-wrap;
+            line-height: 1.2;
+        }
+
+        .red-alert {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #900;
+            z-index: 100;
+            color: white;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            animation: bg-pulse 0.5s infinite;
+        }
+
+        @keyframes bg-pulse {
+            0% {
+                background: #600;
+            }
+
+            50% {
+                background: #f00;
+            }
+
+            100% {
+                background: #600;
+            }
+        }
+
+        .huge-skull {
+            font-size: 15vw;
+            animation: shake 0.1s infinite;
+            text-shadow: 0 0 20px #000;
+            line-height: 1;
+        }
+
+        .fatal-text {
+            font-size: 5vw;
+            font-weight: 900;
+            text-transform: uppercase;
+            text-shadow: 4px 4px 0 #000;
+            margin-top: 20px;
+        }
+
+        .system-delete {
+            font-size: 2vw;
+            margin-top: 20px;
+            background: black;
+            padding: 10px 20px;
+            border: 2px solid white;
+        }
+
+        /* Fake flying cursors to disorient */
+        .fake-cursor {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="white" stroke="black" stroke-width="1" d="M7 2l12 11.2-5.8.5 3.3 7.3-2.2.9-3.2-7.4-4.4 5.4z"/></svg>') no-repeat;
+            pointer-events: none;
+            z-index: 999999;
+            filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.5));
+        }
+
+        /* Immortal Hydras */
+        .virus-popup {
+            position: fixed;
+            background: #000;
+            border: 4px outset #bbb;
+            color: #fff;
+            width: 350px;
+            z-index: 90000;
+            box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.5);
+            pointer-events: auto;
+            font-family: 'Tahoma', sans-serif;
+        }
+
+        .vp-header {
+            background: #000080;
+            /* Old windows blue */
+            color: white;
+            padding: 4px 8px;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .vp-body {
+            padding: 20px;
+            background: #d4d0c8;
+            /* Old windows gray */
+            color: black;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .vp-body p {
+            margin-top: 0;
+            font-weight: bold;
+            color: red;
+        }
+
+        .vp-btn {
+            background: #d4d0c8;
+            border: 2px outset #fff;
+            border-bottom-color: #888;
+            border-right-color: #888;
+            padding: 6px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .vp-btn:active {
+            border-style: inset;
+        }
+
+        /* Flashbang */
+        #flashOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 1000000;
+            display: none;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Fake Flashbang -->
+    <div id="flashOverlay"></div>
+
+    <!-- THE BAIT: Clean Google Drive clone -->
+    <div id="bait-ui">
+        <div class="header">
+            <div class="header-logo">
+                <div class="drive-icon"></div>
+                Drive
+            </div>
+        </div>
+
+        <div class="download-card">
+            <div class="file-icon">📄</div>
+            <div class="file-name">Confidential_Passwords_2026.pdf</div>
+            <div class="file-size">42.8 MB • PDF Document</div>
+            <button class="btn-download" id="trapBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Download Securely
+            </button>
+        </div>
+    </div>
+
+    <!-- THE TRAP -->
+    <div id="trap-ui">
+        <!-- Phase 1: BIOS Boot and wipe -->
+        <div class="bios-screen" id="biosScreen"></div>
+
+        <!-- Phase 2: The Red Death Screen -->
+        <div class="red-alert" id="redAlert">
+            <div class="huge-skull">☠</div>
+            <div class="fatal-text">System Compromised</div>
+            <div class="system-delete" id="deleteStatus">FORMATTING C:\ DRIVE... 0%</div>
+        </div>
+    </div>
+
+    <script>
+        // --- ANTI-ESCAPE MECHANISMS ---
+        document.addEventListener('contextmenu', e => { e.preventDefault(); if (isTrapped) unleashChaos(); });
+
+        document.addEventListener('keydown', e => {
+            if (isTrapped) {
+                e.preventDefault();
+                e.stopPropagation();
+                unleashChaos(); // Punish
+            }
+        }, { capture: true });
+
+        window.addEventListener('beforeunload', (e) => {
+            if (isTrapped) {
+                const msg = "LEAVING WILL IMMEDIATELY DELETE ALL FILES.";
+                e.preventDefault();
+                e.returnValue = msg;
+                unleashChaos();
+                return msg;
+            }
+        });
+
+        // --- AUDIO ENGINE ---
+        let audioCtx;
+        function playSiren() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                // Deep, terrifying drone + high pitched siren
+                osc.type = 'square';
+                gain.gain.value = 0.5;
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+
+                let up = true;
+                setInterval(() => {
+                    if (!isTrapped) return;
+                    const time = audioCtx.currentTime;
+                    osc.frequency.setValueAtTime(up ? 1200 : 300, time);
+                    up = !up;
+                }, 150);
+
+            } catch (e) { }
+        }
+
+        // --- TEXT TO SPEECH TERROR ---
+        function speakTerror() {
+            if ('speechSynthesis' in window) {
+                const msg = new SpeechSynthesisUtterance("Critical System Failure. Unauthorized access detected. Ransomware deployed. All personal files are being uploaded to the dark web. Do not attempt to turn off your computer. Doing so will result in permanent hardware destruction.");
+                msg.voice = speechSynthesis.getVoices().find(voice => voice.name.includes('Google') || voice.name.includes('Zira') || voice.lang.includes('en-US')) || null;
+                msg.rate = 0.9;
+                msg.pitch = 0.5; // Deep, robotic
+                msg.volume = 1;
+                speechSynthesis.speak(msg);
+            }
+        }
+
+        const trapBtn = document.getElementById('trapBtn');
+        const baitUi = document.getElementById('bait-ui');
+        const trapUi = document.getElementById('trap-ui');
+        const flashOverlay = document.getElementById('flashOverlay');
+        const biosScreen = document.getElementById('biosScreen');
+        const redAlert = document.getElementById('redAlert');
+        const deleteStatus = document.getElementById('deleteStatus');
+
+        let isTrapped = false;
+        let popupCount = 0;
+
+        trapBtn.addEventListener('click', triggerTrap);
+
+        function triggerTrap() {
+            if (isTrapped) return;
+            isTrapped = true;
+
+            // 1. Trap mouse
+            try { document.body.requestPointerLock(); } catch (e) { }
+
+            // 2. Fullscreen
+            try { document.documentElement.requestFullscreen(); } catch (e) { }
+
+            // 3. Audio & Voice
+            playSiren();
+            setTimeout(speakTerror, 1000);
+
+            // 4. Vibrate (Mobile)
+            if (navigator.vibrate) navigator.vibrate([1000, 500, 1000, 500, 2000]);
+
+            // 5. Flashbang
+            flashOverlay.style.display = 'block';
+            setTimeout(() => { flashOverlay.style.background = 'black'; }, 50);
+            setTimeout(() => { flashOverlay.style.display = 'none'; }, 200);
+
+            // 6. UI Switch to BIOS Phase 1
+            baitUi.style.display = 'none';
+            trapUi.style.display = 'block';
+
+            startBiosWipe();
+
+            // Prevent mouse escaping
+            document.addEventListener('pointerlockchange', () => {
+                if (document.pointerLockElement !== document.body && isTrapped) {
+                    setTimeout(() => document.body.requestPointerLock(), 100);
+                    unleashChaos();
+                }
+            });
+        }
+
+        // --- PHASE 1: Fake BIOS Memory Dump ---
+        function startBiosWipe() {
+            let memoryHex = "";
+            let interval = setInterval(() => {
+                let line = "";
+                for (let i = 0; i < 8; i++) {
+                    line += "0x" + Math.floor(Math.random() * 4294967295).toString(16).toUpperCase().padStart(8, '0') + "  ";
+                }
+                memoryHex += `DUMPING PHYSICAL MEMORY: ${line}\n`;
+                biosScreen.innerText = memoryHex;
+                window.scrollTo(0, document.body.scrollHeight);
+
+                if (memoryHex.length > 5000) memoryHex = memoryHex.substring(1000);
+
+                if (Math.random() > 0.95) {
+                    biosScreen.innerHTML += `<span style="color:red; background:white;">ERR: SECTOR CORRUPTED</span>\n`;
+                }
+
+            }, 20);
+
+            // Switch to Red Alert after 4 seconds
+            setTimeout(() => {
+                clearInterval(interval);
+                biosScreen.style.display = 'none';
+                redAlert.style.display = 'flex';
+                startWipeCountdown();
+                spawnFakeCursors();
+                for (let i = 0; i < 5; i++) setTimeout(spawnVirusPopup, i * 200);
+            }, 4000);
+        }
+
+        // --- PHASE 2: Deletion Countdown ---
+        function startWipeCountdown() {
+            let p = 0;
+            setInterval(() => {
+                p += Math.random() * 0.5;
+                if (p > 99) p = 99.99; // Never quite finishes to keep panic going
+                deleteStatus.innerText = `FORMATTING C:\\ DRIVE... ${p.toFixed(2)}%`;
+            }, 100);
+        }
+
+        // --- FAKE FLYING CURSORS ---
+        function spawnFakeCursors() {
+            for (let i = 0; i < 30; i++) {
+                let cursor = document.createElement('div');
+                cursor.className = 'fake-cursor';
+                cursor.style.left = '50%';
+                cursor.style.top = '50%';
+                document.body.appendChild(cursor);
+
+                let vx = (Math.random() - 0.5) * 40;
+                let vy = (Math.random() - 0.5) * 40;
+                let x = window.innerWidth / 2;
+                let y = window.innerHeight / 2;
+
+                setInterval(() => {
+                    x += vx; y += vy;
+
+                    // Bounce off walls
+                    if (x < 0 || x > window.innerWidth) vx *= -1;
+                    if (y < 0 || y > window.innerHeight) vy *= -1;
+
+                    // Random erratic shifts
+                    if (Math.random() > 0.9) {
+                        vx = (Math.random() - 0.5) * 60;
+                        vy = (Math.random() - 0.5) * 60;
+                    }
+
+                    cursor.style.left = x + 'px';
+                    cursor.style.top = y + 'px';
+                }, 20);
+            }
+        }
+
+        // --- OLD WINDOWS XP STYLE VIRUS POPUPS ---
+        const virusErrors = [
+            "KERNEL_PANIC",
+            "SYSTEM32 DELETED",
+            "CREDIT CARDS EXFILTRATED",
+            "CAMERA RECORDING SENT",
+            "UNABLE TO ABORT DELETION",
+            "MOTHERBOARD OVERHEATING"
+        ];
+
+        function spawnVirusPopup() {
+            if (popupCount > 80) return;
+            popupCount++;
+
+            const popup = document.createElement('div');
+            popup.className = 'virus-popup';
+
+            const px = Math.random() * (window.innerWidth - 350);
+            const py = Math.random() * (window.innerHeight - 200);
+
+            popup.style.left = `${px}px`;
+            popup.style.top = `${py}px`;
+
+            const err = virusErrors[Math.floor(Math.random() * virusErrors.length)];
+
+            popup.innerHTML = `
+                <div class="vp-header">
+                    <span>Critical Error</span>
+                    <span style="cursor:pointer; background: #c0c0c0; color: black; border: 1px outset #fff; padding: 0 4px;">X</span>
+                </div>
+                <div class="vp-body">
+                    <p>⚠️ ${err}</p>
+                    <div style="font-size: 13px;">Your files are permanently lost.</div>
+                    <button class="vp-btn">Abort (Disabled)</button>
+                </div>
+            `;
+
+            document.body.appendChild(popup);
+
+            // Hydra effect
+            const multiply = (e) => {
+                e.stopPropagation();
+
+                // Jump to random spot
+                popup.style.left = `${Math.random() * (window.innerWidth - 350)}px`;
+                popup.style.top = `${Math.random() * (window.innerHeight - 200)}px`;
+
+                // Multiply
+                for (let i = 0; i < 3; i++) setTimeout(spawnVirusPopup, i * 10);
+
+                // Glitch background
+                redAlert.style.filter = `hue-rotate(${Math.random() * 360}deg) invert(${Math.random() > 0.5 ? 1 : 0})`;
+            };
+
+            popup.addEventListener('click', multiply);
+            popup.addEventListener('mousemove', () => { if (Math.random() > 0.8) multiply({ stopPropagation: () => { } }); });
+        }
+
+        function unleashChaos() {
+            for (let i = 0; i < 5; i++) setTimeout(spawnVirusPopup, i * 50);
+            redAlert.style.filter = `hue-rotate(${Math.random() * 360}deg) invert(${Math.random() > 0.5 ? 1 : 0})`;
+        }
+
+    </script>
+</body>
+
+</html>
